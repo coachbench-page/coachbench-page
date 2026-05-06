@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>coachbench</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --panel: #ffffff;
+      --panel-strong: #fbfcfe;
+      --line: #d8dee8;
+      --line-strong: #b7c0cf;
+      --text: #152032;
+      --muted: #526074;
+      --accent: #1f4e79;
+      --accent-soft: #eaf1f8;
+      --accent-2: #4f6f8f;
+      --danger: #9d3d3d;
+      --shadow: 0 8px 28px rgba(21, 32, 50, 0.06);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, #f6f8fb 0%, #eef2f7 100%);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1380px, calc(100vw - 40px));
+      margin: 24px auto 40px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px 30px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-banner {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .brand-banner img {
+      display: block;
+      width: min(760px, 92%);
+      height: auto;
+    }
+
+    .hero-copy {
+      margin-top: 14px;
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .meta-chip {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .span-12 {
+      grid-column: span 12;
+    }
+
+    .span-8 {
+      grid-column: span 8;
+    }
+
+    .span-7 {
+      grid-column: span 7;
+    }
+
+    .span-6 {
+      grid-column: span 6;
+    }
+
+    .span-5 {
+      grid-column: span 5;
+    }
+
+    .span-4 {
+      grid-column: span 4;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head p,
+    .small {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .leaderboard {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .leaderboard th,
+    .leaderboard td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .leaderboard th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .leaderboard tbody tr:hover {
+      background: #f7fafe;
+    }
+
+    .rank {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .model-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .score {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .analytics-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    svg text {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      fill: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toolbar select,
+    .toolbar input,
+    .toolbar button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font: inherit;
+    }
+
+    .toolbar button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .model-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 4px;
+    }
+
+    .model-filter-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .model-filter-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .model-filter-count {
+      white-space: nowrap;
+    }
+
+    .model-option {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--muted);
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .model-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .model-option.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .model-filter-inline {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .heatmap-table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .heatmap-table th,
+    .heatmap-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .heatmap-table thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .heatmap-table th:first-child,
+    .heatmap-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      background: #fbfcfe;
+      position: sticky;
+      left: 0;
+    }
+
+    .heat-cell {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .radar-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .radar-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .radar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .radar-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: 0 0 12px;
+    }
+
+    .loading,
+    .empty {
+      padding: 28px;
+      border-radius: 6px;
+      border: 1px dashed var(--line);
+      background: #fbfcfe;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+
+      .span-8,
+      .span-7,
+      .span-6,
+      .span-5,
+      .span-4 {
+        grid-column: span 12;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .radar-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100vw - 20px, 100%);
+      }
+
+      .hero,
+      .panel {
+        padding: 18px;
+        border-radius: 8px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        line-height: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="eyebrow">Research Benchmark Interface</div>
+      <div class="brand-banner">
+        <img src="./logo+name.jpg" alt="Coachbench logo and wordmark">
+      </div>
+      <div class="hero-meta" id="hero-meta">
+        <div class="meta-chip">Reading <code>data/questions</code> and <code>data/results</code></div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel span-12">
+        <div class="section-head">
+          <div>
+            <h2>Overview</h2>
+            <p>Automatically parses the JSONL files and summarizes overall accuracy, subgroup performance, and high-miss examples.</p>
+          </div>
+        </div>
+        <div class="stats" id="stats">
+          <div class="loading">Loading dataset...</div>
+        </div>
+      </section>
+
+      <section class="panel span-12">
+        <div class="section-head">
+          <div>
+            <h2>Accuracy Curve</h2>
+            <p>A horizontal comparison of overall model accuracy with a localized axis to make small gaps easier to read.</p>
+          </div>
+        </div>
+        <div id="chart-wrap" class="chart-wrap loading">Computing model scores...</div>
+        <div id="model-filter" class="model-filter model-filter-inline loading">Loading model filters...</div>
+      </section>
+
+      <section class="panel span-12">
+        <div class="section-head">
+          <div>
+            <h2>3D Radar View</h2>
+            <p>Shows a multidimensional comparison of leading models across overall accuracy and mid-level class aggregates.</p>
+          </div>
+        </div>
+        <div id="radar-wrap" class="loading">Computing multidimensional view...</div>
+      </section>
+
+      <section class="panel span-12">
+        <div class="section-head">
+          <div>
+            <h2>Breakdown Heatmap</h2>
+            <p>Switch between class and sport to locate where each model gains or loses accuracy.</p>
+          </div>
+          <div class="toolbar" id="breakdown-toolbar">
+            <button data-mode="class" class="active">By Class</button>
+            <button data-mode="sport">By Sport</button>
+          </div>
+        </div>
+        <div id="heatmap" class="loading">Loading grouped metrics...</div>
+      </section>
+
+      <section class="panel span-12">
+        <div class="section-head">
+          <div>
+            <h2>Leaderboard</h2>
+            <p>Ranks models by overall accuracy and distinguishes direct, thinking, and search-augmented variants.</p>
+          </div>
+        </div>
+        <div id="leaderboard-wrap" class="loading">Waiting for benchmark files...</div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const EMBEDDED_DATA = {"models":[{"id":"qwen3.6-plus-web_search","label":"Qwen 3.6 Plus","variant":"Web Search","webSearchProvider":"","correct":2907,"total":3788,"accuracy":76.74234424498417,"byClass":{"C->2->a":67.83410138248847,"C->2->e":76.04017216642754,"C->2->d":73.75886524822694,"C->2->b":79.08045977011494,"C->2->c":80.41237113402062,"C->1->a":83.80952380952381,"C->3->a":82.8125,"A->1->b":91.66666666666666,"A->2->a":94.0,"A->1->a":84.76190476190476,"B->1->b":88.38383838383838,"C->1->b":79.2,"B->1->a":87.5,"B->2->a":79.34782608695652},"byClassMid":{"C->2":73.3011511325659,"C->1":82.5,"C->3":82.8125,"A->1":86.9281045751634,"A->2":94.0,"B->1":88.21138211382113,"B->2":79.34782608695652},"bySport":{"badminton":64.28571428571429,"baseball":79.64071856287424,"basketball":70.70063694267516,"bicycle":82.46753246753246,"boxing":86.36363636363636,"diving":71.60493827160494,"fencing":81.69014084507043,"Figure":73.87387387387388,"fitness":87.68115942028986,"football":71.10266159695817,"golf":78.02197802197803,"rugby":72.54901960784314,"Short":79.5774647887324,"skating":84.44444444444444,"ski":83.10679611650485,"Speed":75.83333333333333,"swimming":84.9673202614379,"table":68.70748299319727,"Taekwondo":78.68852459016394,"tennis":68.62745098039215,"track":69.5538057742782,"triathlon":85.0574712643678,"volleyball":89.77272727272727,"Weightlifting":66.99029126213593,"wrestling":70.17543859649122},"displayName":"Qwen 3.6 Plus (Web Search)","radarMetrics":{"overall":76.74234424498417,"C->2":73.3011511325659,"C->1":82.5,"C->3":82.8125,"A->1":86.9281045751634,"A->2":94.0,"B->1":88.21138211382113,"B->2":79.34782608695652}},{"id":"qwen3.6-plus","label":"Qwen 3.6 Plus","variant":"Direct","webSearchProvider":"","correct":2894,"total":3788,"accuracy":76.39915522703274,"byClass":{"C->2->a":68.66359447004609,"C->2->e":74.03156384505021,"C->2->d":73.75886524822694,"C->2->b":79.08045977011494,"C->2->c":76.80412371134021,"C->1->a":84.12698412698413,"C->3->a":84.375,"A->1->b":91.66666666666666,"A->2->a":93.0,"A->1->a":83.80952380952381,"B->1->b":88.88888888888889,"C->1->b":79.2,"B->1->a":87.5,"B->2->a":77.17391304347827},"byClassMid":{"C->2":72.85555142963238,"C->1":82.72727272727273,"C->3":84.375,"A->1":86.27450980392157,"A->2":93.0,"B->1":88.6178861788618,"B->2":77.17391304347827},"bySport":{"badminton":62.637362637362635,"baseball":83.23353293413174,"basketball":70.70063694267516,"bicycle":81.81818181818183,"boxing":83.33333333333334,"diving":72.8395061728395,"fencing":74.64788732394366,"Figure":72.97297297297297,"fitness":89.13043478260869,"football":69.58174904942965,"golf":76.92307692307693,"rugby":71.56862745098039,"Short":77.46478873239437,"skating":86.66666666666667,"ski":83.10679611650485,"Speed":75.83333333333333,"swimming":85.94771241830065,"table":67.3469387755102,"Taekwondo":65.57377049180327,"tennis":67.97385620915033,"track":72.17847769028872,"triathlon":89.65517241379311,"volleyball":86.36363636363636,"Weightlifting":66.99029126213593,"wrestling":61.40350877192983},"displayName":"Qwen 3.6 Plus","radarMetrics":{"overall":76.39915522703274,"C->2":72.85555142963238,"C->1":82.72727272727273,"C->3":84.375,"A->1":86.27450980392157,"A->2":93.0,"B->1":88.6178861788618,"B->2":77.17391304347827}},{"id":"glm5-thinking","label":"GLM-5","variant":"Thinking","webSearchProvider":"","correct":2847,"total":3788,"accuracy":75.1583949313622,"byClass":{"C->2->a":66.63594470046083,"C->2->e":74.31850789096126,"C->2->d":70.2127659574468,"C->2->b":75.40229885057471,"C->2->c":78.8659793814433,"C->1->a":81.9047619047619,"C->3->a":82.8125,"A->1->b":91.66666666666666,"A->2->a":91.0,"A->1->a":87.61904761904762,"B->1->b":87.87878787878788,"C->1->b":78.4,"B->1->a":91.66666666666666,"B->2->a":79.34782608695652},"byClassMid":{"C->2":71.29595246936502,"C->1":80.9090909090909,"C->3":82.8125,"A->1":88.88888888888889,"A->2":91.0,"B->1":88.6178861788618,"B->2":79.34782608695652},"bySport":{"badminton":65.38461538461539,"baseball":73.05389221556887,"basketball":67.51592356687898,"bicycle":81.81818181818183,"boxing":81.81818181818183,"diving":71.60493827160494,"fencing":76.05633802816901,"Figure":71.17117117117117,"fitness":87.68115942028986,"football":73.00380228136882,"golf":78.02197802197803,"rugby":66.66666666666666,"Short":73.94366197183099,"skating":88.88888888888889,"ski":82.71844660194175,"Speed":74.16666666666667,"swimming":83.33333333333334,"table":60.544217687074834,"Taekwondo":72.1311475409836,"tennis":67.3202614379085,"track":71.12860892388451,"triathlon":87.35632183908046,"volleyball":86.36363636363636,"Weightlifting":61.165048543689316,"wrestling":70.17543859649122},"displayName":"GLM-5 (Thinking)","radarMetrics":{"overall":75.1583949313622,"C->2":71.29595246936502,"C->1":80.9090909090909,"C->3":82.8125,"A->1":88.88888888888889,"A->2":91.0,"B->1":88.6178861788618,"B->2":79.34782608695652}},{"id":"gemini3.1-flash-lite-web_search","label":"Gemini 3.1 Flash-Lite","variant":"Web Search","webSearchProvider":"gemini-google-search","correct":2822,"total":3788,"accuracy":74.49841605068637,"byClass":{"C->2->a":66.91244239631337,"C->2->e":73.8880918220947,"C->2->d":69.8581560283688,"C->2->b":73.5632183908046,"C->2->c":79.89690721649485,"C->1->a":80.0,"C->3->a":81.25,"A->1->b":85.41666666666666,"A->2->a":90.0,"A->1->a":84.76190476190476,"B->1->b":86.36363636363636,"C->1->b":78.4,"B->1->a":85.41666666666666,"B->2->a":81.52173913043478},"byClassMid":{"C->2":71.03601930932047,"C->1":79.54545454545455,"C->3":81.25,"A->1":84.9673202614379,"A->2":90.0,"B->1":86.1788617886179,"B->2":81.52173913043478},"bySport":{"badminton":57.692307692307686,"baseball":80.23952095808383,"basketball":69.42675159235668,"bicycle":75.32467532467533,"boxing":80.3030303030303,"diving":74.07407407407408,"fencing":71.83098591549296,"Figure":74.77477477477478,"fitness":88.40579710144928,"football":74.1444866920152,"golf":73.62637362637363,"rugby":73.52941176470588,"Short":78.16901408450704,"skating":82.22222222222221,"ski":80.0,"Speed":79.16666666666666,"swimming":78.43137254901961,"table":67.3469387755102,"Taekwondo":70.49180327868852,"tennis":74.50980392156863,"track":65.61679790026247,"triathlon":87.35632183908046,"volleyball":78.4090909090909,"Weightlifting":61.165048543689316,"wrestling":75.43859649122807},"displayName":"Gemini 3.1 Flash-Lite (Web Search)","radarMetrics":{"overall":74.49841605068637,"C->2":71.03601930932047,"C->1":79.54545454545455,"C->3":81.25,"A->1":84.9673202614379,"A->2":90.0,"B->1":86.1788617886179,"B->2":81.52173913043478}},{"id":"claude-opus4.7-web_search","label":"Claude Opus 4.7","variant":"Web Search","webSearchProvider":"anthropic-native-search","correct":2819,"total":3788,"accuracy":74.41921858500528,"byClass":{"C->2->a":66.3594470046083,"C->2->e":72.88378766140603,"C->2->d":71.27659574468085,"C->2->b":75.86206896551724,"C->2->c":81.95876288659794,"C->1->a":79.04761904761905,"C->3->a":79.6875,"A->1->b":87.5,"A->2->a":90.0,"A->1->a":84.76190476190476,"B->1->b":86.86868686868688,"C->1->b":74.4,"B->1->a":85.41666666666666,"B->2->a":80.43478260869566},"byClassMid":{"C->2":71.22168585220943,"C->1":77.72727272727272,"C->3":79.6875,"A->1":85.62091503267973,"A->2":90.0,"B->1":86.58536585365853,"B->2":80.43478260869566},"bySport":{"badminton":62.08791208791209,"baseball":81.437125748503,"basketball":67.51592356687898,"bicycle":79.22077922077922,"boxing":86.36363636363636,"diving":69.1358024691358,"fencing":81.69014084507043,"Figure":75.67567567567568,"fitness":88.40579710144928,"football":70.34220532319392,"golf":79.12087912087912,"rugby":68.62745098039215,"Short":76.76056338028168,"skating":88.88888888888889,"ski":79.41747572815534,"Speed":73.33333333333333,"swimming":81.37254901960785,"table":67.3469387755102,"Taekwondo":72.1311475409836,"tennis":67.3202614379085,"track":62.72965879265092,"triathlon":86.20689655172413,"volleyball":84.0909090909091,"Weightlifting":64.07766990291263,"wrestling":75.43859649122807},"displayName":"Claude Opus 4.7 (Web Search)","radarMetrics":{"overall":74.41921858500528,"C->2":71.22168585220943,"C->1":77.72727272727272,"C->3":79.6875,"A->1":85.62091503267973,"A->2":90.0,"B->1":86.58536585365853,"B->2":80.43478260869566}},{"id":"claude-opus4.7","label":"Claude Opus 4.7","variant":"Direct","webSearchProvider":"","correct":2818,"total":3788,"accuracy":74.39281942977824,"byClass":{"C->2->a":66.17511520737327,"C->2->e":72.88378766140603,"C->2->d":71.98581560283688,"C->2->b":75.17241379310344,"C->2->c":81.44329896907216,"C->1->a":80.95238095238095,"C->3->a":84.375,"A->1->b":85.41666666666666,"A->2->a":88.0,"A->1->a":80.95238095238095,"B->1->b":87.37373737373737,"C->1->b":74.4,"B->1->a":85.41666666666666,"B->2->a":80.43478260869566},"byClassMid":{"C->2":71.07315261789824,"C->1":79.0909090909091,"C->3":84.375,"A->1":82.35294117647058,"A->2":88.0,"B->1":86.99186991869918,"B->2":80.43478260869566},"bySport":{"badminton":59.34065934065934,"baseball":82.03592814371258,"basketball":68.78980891719745,"bicycle":81.81818181818183,"boxing":86.36363636363636,"diving":67.90123456790124,"fencing":78.87323943661971,"Figure":79.27927927927928,"fitness":89.13043478260869,"football":69.96197718631178,"golf":79.12087912087912,"rugby":72.54901960784314,"Short":74.64788732394366,"skating":86.66666666666667,"ski":78.83495145631068,"Speed":71.66666666666667,"swimming":79.73856209150327,"table":66.66666666666666,"Taekwondo":72.1311475409836,"tennis":64.70588235294117,"track":64.56692913385827,"triathlon":87.35632183908046,"volleyball":85.22727272727273,"Weightlifting":66.99029126213593,"wrestling":73.68421052631578},"displayName":"Claude Opus 4.7","radarMetrics":{"overall":74.39281942977824,"C->2":71.07315261789824,"C->1":79.0909090909091,"C->3":84.375,"A->1":82.35294117647058,"A->2":88.0,"B->1":86.99186991869918,"B->2":80.43478260869566}},{"id":"grok4-thinking","label":"Grok 4","variant":"Thinking","webSearchProvider":"","correct":2817,"total":3788,"accuracy":74.36642027455122,"byClass":{"C->2->a":68.11059907834101,"C->2->e":71.44906743185079,"C->2->d":71.63120567375887,"C->2->b":76.0919540229885,"C->2->c":79.38144329896907,"C->1->a":78.73015873015873,"C->3->a":79.6875,"A->1->b":91.66666666666666,"A->2->a":84.0,"A->1->a":80.95238095238095,"B->1->b":85.35353535353535,"C->1->b":79.2,"B->1->a":87.5,"B->2->a":77.17391304347827},"byClassMid":{"C->2":71.4444857036762,"C->1":78.86363636363637,"C->3":79.6875,"A->1":84.31372549019608,"A->2":84.0,"B->1":85.77235772357723,"B->2":77.17391304347827},"bySport":{"badminton":67.58241758241759,"baseball":76.04790419161677,"basketball":68.78980891719745,"bicycle":79.22077922077922,"boxing":84.84848484848484,"diving":69.1358024691358,"fencing":77.46478873239437,"Figure":75.67567567567568,"fitness":88.40579710144928,"football":73.38403041825094,"golf":79.12087912087912,"rugby":68.62745098039215,"Short":69.01408450704226,"skating":80.0,"ski":79.6116504854369,"Speed":69.16666666666667,"swimming":82.02614379084967,"table":66.66666666666666,"Taekwondo":78.68852459016394,"tennis":66.01307189542483,"track":65.61679790026247,"triathlon":83.9080459770115,"volleyball":84.0909090909091,"Weightlifting":61.165048543689316,"wrestling":77.19298245614034},"displayName":"Grok 4 (Thinking)","radarMetrics":{"overall":74.36642027455122,"C->2":71.4444857036762,"C->1":78.86363636363637,"C->3":79.6875,"A->1":84.31372549019608,"A->2":84.0,"B->1":85.77235772357723,"B->2":77.17391304347827}},{"id":"gpt5.4-thinking-web_search","label":"GPT-5.4","variant":"Thinking + Web Search","webSearchProvider":"yunwu","correct":2816,"total":3788,"accuracy":74.34002111932418,"byClass":{"C->2->a":66.08294930875576,"C->2->e":73.02725968436154,"C->2->d":69.8581560283688,"C->2->b":76.32183908045977,"C->2->c":79.38144329896907,"C->1->a":81.26984126984127,"C->3->a":81.25,"A->1->b":87.5,"A->2->a":91.0,"A->1->a":81.9047619047619,"B->1->b":84.34343434343434,"C->1->b":79.2,"B->1->a":79.16666666666666,"B->2->a":82.6086956521739},"byClassMid":{"C->2":70.88748607500929,"C->1":80.68181818181817,"C->3":81.25,"A->1":83.66013071895425,"A->2":91.0,"B->1":83.33333333333334,"B->2":82.6086956521739},"bySport":{"badminton":61.53846153846154,"baseball":79.04191616766467,"basketball":72.61146496815286,"bicycle":82.46753246753246,"boxing":84.84848484848484,"diving":67.90123456790124,"fencing":81.69014084507043,"Figure":76.57657657657657,"fitness":89.13043478260869,"football":71.10266159695817,"golf":78.02197802197803,"rugby":67.64705882352942,"Short":76.76056338028168,"skating":86.66666666666667,"ski":80.0,"Speed":68.33333333333333,"swimming":75.49019607843137,"table":64.62585034013605,"Taekwondo":78.68852459016394,"tennis":69.93464052287581,"track":67.45406824146981,"triathlon":86.20689655172413,"volleyball":72.72727272727273,"Weightlifting":64.07766990291263,"wrestling":73.68421052631578},"displayName":"GPT-5.4 (Thinking + Web Search)","radarMetrics":{"overall":74.34002111932418,"C->2":70.88748607500929,"C->1":80.68181818181817,"C->3":81.25,"A->1":83.66013071895425,"A->2":91.0,"B->1":83.33333333333334,"B->2":82.6086956521739}},{"id":"glm5-thinking-web_search","label":"GLM-5","variant":"Thinking + Web Search","webSearchProvider":"zhipu","correct":2812,"total":3788,"accuracy":74.23442449841605,"byClass":{"C->2->a":66.91244239631337,"C->2->e":71.73601147776183,"C->2->d":70.2127659574468,"C->2->b":76.32183908045977,"C->2->c":77.83505154639175,"C->1->a":79.36507936507937,"C->3->a":84.375,"A->1->b":91.66666666666666,"A->2->a":89.0,"A->1->a":85.71428571428571,"B->1->b":86.36363636363636,"C->1->b":74.4,"B->1->a":85.41666666666666,"B->2->a":79.34782608695652},"byClassMid":{"C->2":70.81321945785369,"C->1":77.95454545454545,"C->3":84.375,"A->1":87.58169934640523,"A->2":89.0,"B->1":86.1788617886179,"B->2":79.34782608695652},"bySport":{"badminton":62.637362637362635,"baseball":73.05389221556887,"basketball":66.2420382165605,"bicycle":74.67532467532467,"boxing":80.3030303030303,"diving":75.30864197530865,"fencing":74.64788732394366,"Figure":69.36936936936937,"fitness":84.05797101449275,"football":71.10266159695817,"golf":78.02197802197803,"rugby":67.64705882352942,"Short":79.5774647887324,"skating":82.22222222222221,"ski":82.52427184466019,"Speed":75.0,"swimming":81.37254901960785,"table":65.3061224489796,"Taekwondo":67.21311475409836,"tennis":71.24183006535948,"track":69.02887139107612,"triathlon":87.35632183908046,"volleyball":79.54545454545455,"Weightlifting":59.22330097087378,"wrestling":70.17543859649122},"displayName":"GLM-5 (Thinking + Web Search)","radarMetrics":{"overall":74.23442449841605,"C->2":70.81321945785369,"C->1":77.95454545454545,"C->3":84.375,"A->1":87.58169934640523,"A->2":89.0,"B->1":86.1788617886179,"B->2":79.34782608695652}},{"id":"gemini3.1-flash-lite","label":"Gemini 3.1 Flash-Lite","variant":"Direct","webSearchProvider":"","correct":2809,"total":3788,"accuracy":74.15522703273496,"byClass":{"C->2->a":65.80645161290323,"C->2->e":73.45767575322813,"C->2->d":71.27659574468085,"C->2->b":74.02298850574712,"C->2->c":80.41237113402062,"C->1->a":80.0,"C->3->a":81.25,"A->1->b":89.58333333333334,"A->2->a":92.0,"A->1->a":78.0952380952381,"B->1->b":84.84848484848484,"C->1->b":80.0,"B->1->a":87.5,"B->2->a":79.34782608695652},"byClassMid":{"C->2":70.7389528406981,"C->1":80.0,"C->3":81.25,"A->1":81.69934640522875,"A->2":92.0,"B->1":85.36585365853658,"B->2":79.34782608695652},"bySport":{"badminton":59.34065934065934,"baseball":77.24550898203593,"basketball":70.06369426751591,"bicycle":77.27272727272727,"boxing":81.81818181818183,"diving":75.30864197530865,"fencing":73.23943661971832,"Figure":75.67567567567568,"fitness":89.13043478260869,"football":71.86311787072243,"golf":73.62637362637363,"rugby":69.6078431372549,"Short":78.16901408450704,"skating":84.44444444444444,"ski":79.80582524271844,"Speed":76.66666666666667,"swimming":77.12418300653596,"table":67.3469387755102,"Taekwondo":72.1311475409836,"tennis":69.93464052287581,"track":65.35433070866141,"triathlon":87.35632183908046,"volleyball":80.68181818181817,"Weightlifting":65.0485436893204,"wrestling":71.9298245614035},"displayName":"Gemini 3.1 Flash-Lite","radarMetrics":{"overall":74.15522703273496,"C->2":70.7389528406981,"C->1":80.0,"C->3":81.25,"A->1":81.69934640522875,"A->2":92.0,"B->1":85.36585365853658,"B->2":79.34782608695652}},{"id":"gpt5.4-thinking","label":"GPT-5.4","variant":"Thinking","webSearchProvider":"","correct":2786,"total":3788,"accuracy":73.5480464625132,"byClass":{"C->2->a":66.82027649769586,"C->2->e":72.88378766140603,"C->2->d":68.79432624113475,"C->2->b":73.33333333333333,"C->2->c":77.31958762886599,"C->1->a":79.68253968253968,"C->3->a":75.0,"A->1->b":91.66666666666666,"A->2->a":87.0,"A->1->a":79.04761904761905,"B->1->b":82.82828282828282,"C->1->b":78.4,"B->1->a":83.33333333333334,"B->2->a":81.52173913043478},"byClassMid":{"C->2":70.40475306349796,"C->1":79.31818181818183,"C->3":75.0,"A->1":83.00653594771242,"A->2":87.0,"B->1":82.92682926829268,"B->2":81.52173913043478},"bySport":{"badminton":63.73626373626373,"baseball":74.25149700598801,"basketball":72.61146496815286,"bicycle":80.51948051948052,"boxing":90.9090909090909,"diving":70.37037037037037,"fencing":76.05633802816901,"Figure":74.77477477477478,"fitness":84.05797101449275,"football":70.72243346007605,"golf":80.21978021978022,"rugby":61.76470588235294,"Short":73.94366197183099,"skating":84.44444444444444,"ski":79.02912621359224,"Speed":69.16666666666667,"swimming":74.83660130718954,"table":64.62585034013605,"Taekwondo":81.9672131147541,"tennis":71.24183006535948,"track":63.51706036745407,"triathlon":87.35632183908046,"volleyball":78.4090909090909,"Weightlifting":68.93203883495146,"wrestling":73.68421052631578},"displayName":"GPT-5.4 (Thinking)","radarMetrics":{"overall":73.5480464625132,"C->2":70.40475306349796,"C->1":79.31818181818183,"C->3":75.0,"A->1":83.00653594771242,"A->2":87.0,"B->1":82.92682926829268,"B->2":81.52173913043478}},{"id":"deepseek-v3-web_search","label":"DeepSeek V3","variant":"Web Search","webSearchProvider":"","correct":2729,"total":3788,"accuracy":72.04329461457233,"byClass":{"C->2->a":64.7004608294931,"C->2->e":71.30559540889526,"C->2->d":65.95744680851064,"C->2->b":70.57471264367817,"C->2->c":80.41237113402062,"C->1->a":77.46031746031747,"C->3->a":82.8125,"A->1->b":85.41666666666666,"A->2->a":88.0,"A->1->a":83.80952380952381,"B->1->b":82.32323232323232,"C->1->b":74.4,"B->1->a":79.16666666666666,"B->2->a":79.34782608695652},"byClassMid":{"C->2":68.62235425176382,"C->1":76.5909090909091,"C->3":82.8125,"A->1":84.31372549019608,"A->2":88.0,"B->1":81.70731707317073,"B->2":79.34782608695652},"bySport":{"badminton":64.28571428571429,"baseball":73.05389221556887,"basketball":67.51592356687898,"bicycle":77.92207792207793,"boxing":84.84848484848484,"diving":64.19753086419753,"fencing":78.87323943661971,"Figure":81.08108108108108,"fitness":86.95652173913044,"football":66.92015209125475,"golf":79.12087912087912,"rugby":67.64705882352942,"Short":76.76056338028168,"skating":82.22222222222221,"ski":75.33980582524272,"Speed":70.0,"swimming":76.47058823529412,"table":68.70748299319727,"Taekwondo":68.85245901639344,"tennis":64.05228758169935,"track":61.679790026246714,"triathlon":86.20689655172413,"volleyball":71.5909090909091,"Weightlifting":66.01941747572816,"wrestling":68.42105263157895},"displayName":"DeepSeek V3 (Web Search)","radarMetrics":{"overall":72.04329461457233,"C->2":68.62235425176382,"C->1":76.5909090909091,"C->3":82.8125,"A->1":84.31372549019608,"A->2":88.0,"B->1":81.70731707317073,"B->2":79.34782608695652}},{"id":"deepseek","label":"DeepSeek","variant":"Direct","webSearchProvider":"","correct":2727,"total":3788,"accuracy":71.99049630411827,"byClass":{"C->2->a":65.99078341013825,"C->2->e":71.44906743185079,"C->2->d":70.2127659574468,"C->2->b":72.64367816091955,"C->2->c":74.22680412371135,"C->1->a":76.5079365079365,"C->3->a":75.0,"A->1->b":85.41666666666666,"A->2->a":84.0,"A->1->a":81.9047619047619,"B->1->b":80.8080808080808,"C->1->b":68.8,"B->1->a":83.33333333333334,"B->2->a":75.0},"byClassMid":{"C->2":69.5135536576309,"C->1":74.31818181818181,"C->3":75.0,"A->1":83.00653594771242,"A->2":84.0,"B->1":81.30081300813008,"B->2":75.0},"bySport":{"badminton":62.08791208791209,"baseball":71.25748502994011,"basketball":68.78980891719745,"bicycle":75.32467532467533,"boxing":80.3030303030303,"diving":70.37037037037037,"fencing":84.50704225352112,"Figure":79.27927927927928,"fitness":83.33333333333334,"football":65.77946768060836,"golf":69.23076923076923,"rugby":69.6078431372549,"Short":76.05633802816901,"skating":84.44444444444444,"ski":73.98058252427184,"Speed":72.5,"swimming":72.54901960784314,"table":65.98639455782312,"Taekwondo":72.1311475409836,"tennis":71.24183006535948,"track":65.87926509186352,"triathlon":85.0574712643678,"volleyball":78.4090909090909,"Weightlifting":65.0485436893204,"wrestling":77.19298245614034},"displayName":"DeepSeek","radarMetrics":{"overall":71.99049630411827,"C->2":69.5135536576309,"C->1":74.31818181818181,"C->3":75.0,"A->1":83.00653594771242,"A->2":84.0,"B->1":81.30081300813008,"B->2":75.0}},{"id":"gemini3.1-pro-thinking","label":"Gemini 3.1 Pro","variant":"Thinking","webSearchProvider":"","correct":2710,"total":3788,"accuracy":71.5417106652587,"byClass":{"C->2->a":66.91244239631337,"C->2->e":70.3012912482066,"C->2->d":70.2127659574468,"C->2->b":69.88505747126436,"C->2->c":77.31958762886599,"C->1->a":73.65079365079366,"C->3->a":68.75,"A->1->b":91.66666666666666,"A->2->a":70.0,"A->1->a":77.14285714285715,"B->1->b":85.85858585858585,"C->1->b":75.2,"B->1->a":81.25,"B->2->a":73.91304347826086},"byClassMid":{"C->2":69.36502042331972,"C->1":74.0909090909091,"C->3":68.75,"A->1":81.69934640522875,"A->2":70.0,"B->1":84.95934959349594,"B->2":73.91304347826086},"bySport":{"badminton":63.18681318681318,"baseball":80.23952095808383,"basketball":67.51592356687898,"bicycle":69.48051948051948,"boxing":87.87878787878788,"diving":71.60493827160494,"fencing":84.50704225352112,"Figure":74.77477477477478,"fitness":74.63768115942028,"football":69.20152091254754,"golf":72.52747252747253,"rugby":67.64705882352942,"Short":69.71830985915493,"skating":75.55555555555556,"ski":78.25242718446603,"Speed":72.5,"swimming":80.06535947712419,"table":66.66666666666666,"Taekwondo":77.04918032786885,"tennis":68.62745098039215,"track":53.805774278215225,"triathlon":86.20689655172413,"volleyball":73.86363636363636,"Weightlifting":63.10679611650486,"wrestling":71.9298245614035},"displayName":"Gemini 3.1 Pro (Thinking)","radarMetrics":{"overall":71.5417106652587,"C->2":69.36502042331972,"C->1":74.0909090909091,"C->3":68.75,"A->1":81.69934640522875,"A->2":70.0,"B->1":84.95934959349594,"B->2":73.91304347826086}},{"id":"minimax2.7","label":"MiniMax 2.7","variant":"Direct","webSearchProvider":"","correct":2666,"total":3788,"accuracy":70.38014783526927,"byClass":{"C->2->a":61.29032258064516,"C->2->e":70.58823529411765,"C->2->d":60.99290780141844,"C->2->b":73.79310344827587,"C->2->c":78.35051546391753,"C->1->a":75.23809523809524,"C->3->a":73.4375,"A->1->b":85.41666666666666,"A->2->a":90.0,"A->1->a":80.0,"B->1->b":82.32323232323232,"C->1->b":72.0,"B->1->a":79.16666666666666,"B->2->a":80.43478260869566},"byClassMid":{"C->2":66.91422205718528,"C->1":74.31818181818181,"C->3":73.4375,"A->1":81.69934640522875,"A->2":90.0,"B->1":81.70731707317073,"B->2":80.43478260869566},"bySport":{"badminton":62.08791208791209,"baseball":65.26946107784431,"basketball":73.24840764331209,"bicycle":77.92207792207793,"boxing":81.81818181818183,"diving":72.8395061728395,"fencing":77.46478873239437,"Figure":76.57657657657657,"fitness":81.88405797101449,"football":65.77946768060836,"golf":71.42857142857143,"rugby":68.62745098039215,"Short":77.46478873239437,"skating":82.22222222222221,"ski":77.28155339805825,"Speed":70.0,"swimming":69.93464052287581,"table":63.26530612244898,"Taekwondo":67.21311475409836,"tennis":65.359477124183,"track":56.69291338582677,"triathlon":82.75862068965517,"volleyball":72.72727272727273,"Weightlifting":64.07766990291263,"wrestling":70.17543859649122},"displayName":"MiniMax 2.7","radarMetrics":{"overall":70.38014783526927,"C->2":66.91422205718528,"C->1":74.31818181818181,"C->3":73.4375,"A->1":81.69934640522875,"A->2":90.0,"B->1":81.70731707317073,"B->2":80.43478260869566}},{"id":"grok4-web_search","label":"Grok 4","variant":"Web Search","webSearchProvider":"","correct":2634,"total":3788,"accuracy":69.53537486800423,"byClass":{"C->2->a":63.04147465437788,"C->2->e":67.71879483500717,"C->2->d":65.95744680851064,"C->2->b":69.6551724137931,"C->2->c":76.80412371134021,"C->1->a":75.23809523809524,"C->3->a":79.6875,"A->1->b":81.25,"A->2->a":78.0,"A->1->a":77.14285714285715,"B->1->b":80.8080808080808,"C->1->b":74.4,"B->1->a":77.08333333333334,"B->2->a":69.56521739130434},"byClassMid":{"C->2":66.61715558856294,"C->1":75.0,"C->3":79.6875,"A->1":78.43137254901961,"A->2":78.0,"B->1":80.08130081300813,"B->2":69.56521739130434},"bySport":{"badminton":62.637362637362635,"baseball":73.05389221556887,"basketball":70.06369426751591,"bicycle":70.77922077922078,"boxing":81.81818181818183,"diving":60.49382716049383,"fencing":71.83098591549296,"Figure":71.17117117117117,"fitness":84.78260869565217,"football":69.96197718631178,"golf":67.03296703296702,"rugby":65.68627450980392,"Short":66.90140845070422,"skating":75.55555555555556,"ski":74.36893203883496,"Speed":64.16666666666667,"swimming":73.52941176470588,"table":65.98639455782312,"Taekwondo":70.49180327868852,"tennis":64.70588235294117,"track":60.10498687664042,"triathlon":80.45977011494253,"volleyball":75.0,"Weightlifting":55.33980582524271,"wrestling":73.68421052631578},"displayName":"Grok 4 (Web Search)","radarMetrics":{"overall":69.53537486800423,"C->2":66.61715558856294,"C->1":75.0,"C->3":79.6875,"A->1":78.43137254901961,"A->2":78.0,"B->1":80.08130081300813,"B->2":69.56521739130434}},{"id":"grok4","label":"Grok 4","variant":"Direct","webSearchProvider":"","correct":2567,"total":3788,"accuracy":67.76663146779302,"byClass":{"C->2->a":60.73732718894009,"C->2->e":66.71449067431851,"C->2->d":62.76595744680851,"C->2->b":67.35632183908045,"C->2->c":75.25773195876289,"C->1->a":73.01587301587301,"C->3->a":79.6875,"A->1->b":81.25,"A->2->a":78.0,"A->1->a":81.9047619047619,"B->1->b":80.8080808080808,"C->1->b":68.0,"B->1->a":77.08333333333334,"B->2->a":66.30434782608695},"byClassMid":{"C->2":64.61195692536205,"C->1":71.5909090909091,"C->3":79.6875,"A->1":81.69934640522875,"A->2":78.0,"B->1":80.08130081300813,"B->2":66.30434782608695},"bySport":{"badminton":57.14285714285714,"baseball":68.8622754491018,"basketball":71.3375796178344,"bicycle":73.37662337662337,"boxing":78.78787878787878,"diving":65.4320987654321,"fencing":64.7887323943662,"Figure":73.87387387387388,"fitness":87.68115942028986,"football":67.30038022813687,"golf":68.13186813186813,"rugby":61.76470588235294,"Short":72.53521126760563,"skating":82.22222222222221,"ski":69.32038834951456,"Speed":66.66666666666666,"swimming":69.93464052287581,"table":66.66666666666666,"Taekwondo":65.57377049180327,"tennis":63.39869281045751,"track":57.74278215223097,"triathlon":80.45977011494253,"volleyball":71.5909090909091,"Weightlifting":51.45631067961165,"wrestling":61.40350877192983},"displayName":"Grok 4","radarMetrics":{"overall":67.76663146779302,"C->2":64.61195692536205,"C->1":71.5909090909091,"C->3":79.6875,"A->1":81.69934640522875,"A->2":78.0,"B->1":80.08130081300813,"B->2":66.30434782608695}},{"id":"deepseek-v3.2-thinking","label":"DeepSeek V3.2","variant":"Thinking","webSearchProvider":"","correct":2543,"total":3788,"accuracy":67.13305174234424,"byClass":{"C->2->a":57.6036866359447,"C->2->e":65.85365853658537,"C->2->d":61.347517730496456,"C->2->b":66.4367816091954,"C->2->c":73.19587628865979,"C->1->a":76.82539682539684,"C->3->a":82.8125,"A->1->b":85.41666666666666,"A->2->a":85.0,"A->1->a":77.14285714285715,"B->1->b":75.75757575757575,"C->1->b":77.60000000000001,"B->1->a":77.08333333333334,"B->2->a":75.0},"byClassMid":{"C->2":62.68102487931675,"C->1":77.04545454545455,"C->3":82.8125,"A->1":79.73856209150327,"A->2":85.0,"B->1":76.01626016260163,"B->2":75.0},"bySport":{"badminton":56.043956043956044,"baseball":53.293413173652695,"basketball":67.51592356687898,"bicycle":72.07792207792207,"boxing":74.24242424242425,"diving":61.72839506172839,"fencing":69.01408450704226,"Figure":73.87387387387388,"fitness":82.6086956521739,"football":63.49809885931559,"golf":65.93406593406593,"rugby":69.6078431372549,"Short":73.94366197183099,"skating":80.0,"ski":70.29126213592232,"Speed":69.16666666666667,"swimming":74.83660130718954,"table":59.863945578231295,"Taekwondo":54.09836065573771,"tennis":62.091503267973856,"track":59.84251968503938,"triathlon":80.45977011494253,"volleyball":65.9090909090909,"Weightlifting":68.93203883495146,"wrestling":61.40350877192983},"displayName":"DeepSeek V3.2 (Thinking)","radarMetrics":{"overall":67.13305174234424,"C->2":62.68102487931675,"C->1":77.04545454545455,"C->3":82.8125,"A->1":79.73856209150327,"A->2":85.0,"B->1":76.01626016260163,"B->2":75.0}},{"id":"minimax2.7-web_search","label":"MiniMax 2.7","variant":"Web Search","webSearchProvider":"zhipu","correct":2477,"total":3788,"accuracy":65.3907074973601,"byClass":{"C->2->a":56.036866359447004,"C->2->e":64.2754662840746,"C->2->d":57.801418439716315,"C->2->b":67.35632183908045,"C->2->c":73.71134020618557,"C->1->a":71.11111111111111,"C->3->a":85.9375,"A->1->b":70.83333333333334,"A->2->a":79.0,"A->1->a":72.38095238095238,"B->1->b":82.82828282828282,"C->1->b":68.8,"B->1->a":79.16666666666666,"B->2->a":71.73913043478261},"byClassMid":{"C->2":61.45562569624954,"C->1":70.45454545454545,"C->3":85.9375,"A->1":71.89542483660131,"A->2":79.0,"B->1":82.11382113821138,"B->2":71.73913043478261},"bySport":{"badminton":51.098901098901095,"baseball":55.688622754491014,"basketball":63.05732484076433,"bicycle":73.37662337662337,"boxing":77.27272727272727,"diving":56.79012345679012,"fencing":71.83098591549296,"Figure":64.86486486486487,"fitness":83.33333333333334,"football":66.15969581749049,"golf":70.32967032967034,"rugby":62.745098039215684,"Short":66.90140845070422,"skating":71.11111111111111,"ski":71.45631067961165,"Speed":61.66666666666667,"swimming":69.6078431372549,"table":60.544217687074834,"Taekwondo":55.73770491803278,"tennis":62.091503267973856,"track":56.16797900262467,"triathlon":81.60919540229885,"volleyball":63.63636363636363,"Weightlifting":59.22330097087378,"wrestling":70.17543859649122},"displayName":"MiniMax 2.7 (Web Search)","radarMetrics":{"overall":65.3907074973601,"C->2":61.45562569624954,"C->1":70.45454545454545,"C->3":85.9375,"A->1":71.89542483660131,"A->2":79.0,"B->1":82.11382113821138,"B->2":71.73913043478261}}],"sports":["Figure","Short","Speed","Taekwondo","Weightlifting","badminton","baseball","basketball","bicycle","boxing","diving","fencing","fitness","football","golf","rugby","skating","ski","swimming","table","tennis","track","triathlon","volleyball","wrestling"],"classes":["A->1->a","A->1->b","A->2->a","B->1->a","B->1->b","B->2->a","C->1->a","C->1->b","C->2->a","C->2->b","C->2->c","C->2->d","C->2->e","C->3->a"],"midClasses":["A->1","A->2","B->1","B->2","C->1","C->2","C->3"],"totalQuestions":3788,"hardestQuestion":{"id":"Figure_Skating_014","missCount":19}};
+
+    const state = {
+      mode: "class",
+      data: null,
+      selectedModelIds: []
+    };
+
+    const el = {
+      heroMeta: document.getElementById("hero-meta"),
+      modelFilter: document.getElementById("model-filter"),
+      stats: document.getElementById("stats"),
+      leaderboard: document.getElementById("leaderboard-wrap"),
+      chart: document.getElementById("chart-wrap"),
+      radar: document.getElementById("radar-wrap"),
+      heatmap: document.getElementById("heatmap"),
+      toolbar: document.getElementById("breakdown-toolbar")
+    };
+
+    init();
+
+    function init() {
+      state.data = EMBEDDED_DATA;
+      state.selectedModelIds = state.data.models.map((model) => model.id);
+      bindEvents();
+      renderAll();
+    }
+
+    function unique(list) {
+      return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b));
+    }
+
+    function bindEvents() {
+      el.toolbar.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.mode = button.dataset.mode;
+          el.toolbar.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
+          renderHeatmap();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderHero();
+      renderModelFilter();
+      renderStats();
+      renderLeaderboard();
+      renderChart();
+      renderRadar();
+      renderHeatmap();
+    }
+
+    function renderHero() {
+      const { totalQuestions, models, sports, classes } = state.data;
+      el.heroMeta.innerHTML = `
+        <div class="meta-chip">${totalQuestions} questions</div>
+        <div class="meta-chip">${models.length} model runs</div>
+        <div class="meta-chip">${sports.length} sports</div>
+        <div class="meta-chip">${classes.length} class groups</div>
+      `;
+    }
+
+    function renderModelFilter() {
+      const models = state.data.models;
+      const selectedCount = state.selectedModelIds.length;
+      const options = models.map((model) => `
+        <label class="model-option ${state.selectedModelIds.includes(model.id) ? "is-selected" : ""}">
+          <input
+            type="checkbox"
+            data-model-id="${escapeHtml(model.id)}"
+            ${state.selectedModelIds.includes(model.id) ? "checked" : ""}
+          >
+          <span>${escapeHtml(model.displayName || model.label)}</span>
+        </label>
+      `).join("");
+
+      el.modelFilter.innerHTML = `
+        <div class="model-filter-actions">
+          <button type="button" data-model-action="select-all">Select All</button>
+          <button type="button" data-model-action="select-none">Select None</button>
+        </div>
+        <div class="model-filter-grid">${options}</div>
+        <div class="small model-filter-count">${selectedCount} / ${models.length}</div>
+      `;
+
+      el.modelFilter.querySelectorAll("input[data-model-id]").forEach((input) => {
+        input.addEventListener("change", () => {
+          const modelId = input.dataset.modelId;
+          if (!modelId) return;
+          if (input.checked) {
+            state.selectedModelIds = state.data.models
+              .map((model) => model.id)
+              .filter((id) => id === modelId || state.selectedModelIds.includes(id));
+          } else {
+            state.selectedModelIds = state.selectedModelIds.filter((id) => id !== modelId);
+          }
+          renderFilteredCharts();
+          renderModelFilter();
+        });
+      });
+
+      el.modelFilter.querySelectorAll("button[data-model-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.dataset.modelAction === "select-all") {
+            state.selectedModelIds = state.data.models.map((model) => model.id);
+          } else if (button.dataset.modelAction === "select-none") {
+            state.selectedModelIds = [];
+          }
+          renderFilteredCharts();
+          renderModelFilter();
+        });
+      });
+    }
+
+    function renderStats() {
+      const { models, sports, classes, totalQuestions } = state.data;
+      el.stats.innerHTML = `
+        <div class="stat-card">
+          <div class="small">Question Count</div>
+          <strong>${totalQuestions}</strong>
+          <div class="small">Total questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="small">Sports Count</div>
+          <strong>${sports.length}</strong>
+          <div class="small">Total sports</div>
+        </div>
+        <div class="stat-card">
+          <div class="small">Class Count</div>
+          <strong>${classes.length}</strong>
+          <div class="small">Total classes</div>
+        </div>
+        <div class="stat-card">
+          <div class="small">Model Count</div>
+          <strong>${models.length}</strong>
+          <div class="small">Evaluated models</div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const rows = state.data.models.map((model, index) => `
+        <tr>
+          <td><span class="rank">${index + 1}</span></td>
+          <td>
+            <div class="model-name">
+              <strong>${model.label}</strong>
+              <span class="pill">${model.variant}</span>
+              ${model.webSearchProvider ? `<span class="pill">${model.webSearchProvider}</span>` : ""}
+            </div>
+          </td>
+          <td class="score">${model.accuracy.toFixed(2)}%</td>
+          <td>${model.correct} / ${model.total}</td>
+        </tr>
+      `).join("");
+
+      el.leaderboard.innerHTML = `
+        <table class="leaderboard">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Correct</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderChart() {
+      const models = getSelectedModels();
+      if (!models.length) {
+        el.chart.innerHTML = `<div class="empty">No models selected. Use the model filter above to show one or more models.</div>`;
+        return;
+      }
+      const rowHeight = 32;
+      const longestLabelLength = Math.max(...models.map((model) => (model.displayName || model.label || "").length), 0);
+      const left = Math.max(210, Math.min(360, longestLabelLength * 7 + 24));
+      const width = left + 410;
+      const height = models.length * rowHeight + 72;
+      const right = 56;
+      const top = 34;
+      const barWidth = width - left - right;
+      const values = models.map((model) => model.accuracy);
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
+      const spread = Math.max(maxValue - minValue, 0.01);
+      const padding = Math.max(spread * 0.18, 0.18);
+      const axisMin = Math.max(0, minValue - padding);
+      const axisMax = Math.min(100, maxValue + padding);
+      const axisRange = Math.max(axisMax - axisMin, 0.01);
+      const ticks = buildTicks(axisMin, axisMax, 4);
+
+      const grid = ticks.map((tick) => {
+        const x = left + ((tick - axisMin) / axisRange) * barWidth;
+        return `
+          <line x1="${x}" y1="${top - 8}" x2="${x}" y2="${height - 22}" stroke="#d8dee8" stroke-width="1"></line>
+          <text x="${x}" y="16" font-size="11" text-anchor="middle">${tick.toFixed(1)}%</text>
+        `;
+      }).join("");
+
+      const bars = models.map((model, index) => {
+        const y = top + index * rowHeight;
+        const startX = left + ((Math.max(axisMin, 0) - axisMin) / axisRange) * barWidth;
+        const valueX = left + ((model.accuracy - axisMin) / axisRange) * barWidth;
+        const w = Math.max(valueX - startX, 2);
+        const color = modelColor(model.id);
+        return `
+          <text x="0" y="${y + 16}" font-size="12">${escapeHtml(model.displayName || model.label)}</text>
+          <rect x="${left}" y="${y}" width="${barWidth}" height="18" rx="4" fill="#eef3f8"></rect>
+          <rect x="${startX}" y="${y}" width="${w}" height="18" rx="4" fill="${color.stroke}"></rect>
+          <text x="${Math.min(valueX + 8, width - right + 6)}" y="${y + 14}" font-size="12">${model.accuracy.toFixed(2)}%</text>
+        `;
+      }).join("");
+
+      el.chart.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Accuracy comparison">
+          ${grid}
+          ${bars}
+          <text x="${left}" y="${height - 4}" font-size="11">Axis range: ${axisMin.toFixed(1)}% - ${axisMax.toFixed(1)}%</text>
+        </svg>
+      `;
+    }
+
+    function buildTicks(min, max, count) {
+      if (count <= 1) return [min, max];
+      const step = (max - min) / count;
+      return Array.from({ length: count + 1 }, (_, index) => min + step * index);
+    }
+
+    function buildRadarMetrics(byClassMid, overall) {
+      return {
+        overall,
+        ...byClassMid
+      };
+    }
+
+    function mean(values) {
+      if (!values.length) return 0;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function renderHeatmap() {
+      const models = getSelectedModels();
+      if (!models.length) {
+        el.heatmap.innerHTML = `<div class="empty">No models selected. Use the model filter above to show one or more models.</div>`;
+        return;
+      }
+      const key = state.mode === "class" ? "byClass" : "bySport";
+      const labels = state.mode === "class" ? state.data.classes : state.data.sports;
+      const header = models.map((model) => `
+        <th>
+          ${escapeHtml(shortName(model.label))}
+          <br>
+          <span class="small">${escapeHtml(model.variant)}</span>
+        </th>
+      `).join("");
+
+      const rows = labels.map((label) => {
+        const cells = models.map((model) => {
+          const value = model[key][label] ?? 0;
+          const textColor = value > 72 ? "white" : "var(--text)";
+          return `<td class="heat-cell" style="background:${heatColor(value)}; color:${textColor}">${value.toFixed(1)}%</td>`;
+        }).join("");
+        return `<tr><td>${escapeHtml(label)}</td>${cells}</tr>`;
+      }).join("");
+
+      el.heatmap.innerHTML = `
+        <div class="heatmap-scroll">
+          <table class="heatmap-table">
+            <thead>
+              <tr><th>Group</th>${header}</tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRadar() {
+      const models = getSelectedModels();
+      if (!models.length) {
+        el.radar.innerHTML = `<div class="empty">No models selected. Use the model filter above to show one or more models.</div>`;
+        return;
+      }
+      const metrics = [{ key: "overall", label: "Overall" }]
+        .concat(state.data.midClasses.map((item) => ({ key: item, label: formatRadarMetricLabel(item) })));
+      const width = 760;
+      const height = 520;
+      const cx = width / 2;
+      const cy = 230;
+      const radius = 170;
+      const axisLabelRadius = radius + 34;
+      const radarMin = 60;
+      const radarMax = 100;
+      const levels = [0.2, 0.4, 0.6, 0.8, 1];
+      const angleStep = (Math.PI * 2) / metrics.length;
+
+      const gridFill = levels.map((level, index) => {
+        const points = metrics.map((_, metricIndex) => {
+          const angle = -Math.PI / 2 + angleStep * metricIndex;
+          const x = cx + Math.cos(angle) * radius * level;
+          const y = cy + Math.sin(angle) * radius * level;
+          return `${x},${y}`;
+        }).join(" ");
+        const shade = 248 - index * 10;
+        return `<polygon points="${points}" fill="rgb(${shade}, ${shade + 2}, ${shade + 6})" stroke="none"></polygon>`;
+      }).join("");
+
+      const gridLines = levels.map((level, index) => {
+        const points = metrics.map((_, metricIndex) => {
+          const angle = -Math.PI / 2 + angleStep * metricIndex;
+          const x = cx + Math.cos(angle) * radius * level;
+          const y = cy + Math.sin(angle) * radius * level;
+          return `${x},${y}`;
+        }).join(" ");
+        if (index < levels.length - 1) {
+          return `<polygon points="${points}" fill="none" stroke="#8fa0b5" stroke-width="1.4" stroke-dasharray="6 4"></polygon>`;
+        }
+        return `<polygon points="${points}" fill="none" stroke="#c7d1df" stroke-width="1.2"></polygon>`;
+      }).join("");
+
+      const axes = metrics.map((metric, metricIndex) => {
+        const angle = -Math.PI / 2 + angleStep * metricIndex;
+        const lineX = cx + Math.cos(angle) * radius;
+        const lineY = cy + Math.sin(angle) * radius;
+        const x = cx + Math.cos(angle) * axisLabelRadius;
+        const y = cy + Math.sin(angle) * axisLabelRadius;
+        const anchor = x < cx - 8 ? "end" : x > cx + 8 ? "start" : "middle";
+        const labelY = y + (Math.sin(angle) > 0.55 ? 12 : Math.sin(angle) < -0.55 ? -4 : 4);
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${lineX}" y2="${lineY}" stroke="#98a7b8" stroke-width="0.9"></line>
+          <circle cx="${lineX}" cy="${lineY}" r="1.4" fill="#98a7b8"></circle>
+          <text x="${x}" y="${labelY}" font-size="12" font-weight="600" text-anchor="${anchor}">${metric.label}</text>
+        `;
+      }).join("");
+
+      const polygons = models.map((model, index) => {
+        const color = modelColor(model.id);
+        const points = metrics.map((metric, metricIndex) => {
+          const angle = -Math.PI / 2 + angleStep * metricIndex;
+          const rawValue = model.radarMetrics[metric.key] ?? radarMin;
+          const value = Math.max(0, Math.min(1, (rawValue - radarMin) / (radarMax - radarMin)));
+          const x = cx + Math.cos(angle) * radius * value;
+          const y = cy + Math.sin(angle) * radius * value;
+          return `${x},${y}`;
+        }).join(" ");
+        const shadowPoints = metrics.map((metric, metricIndex) => {
+          const angle = -Math.PI / 2 + angleStep * metricIndex;
+          const rawValue = model.radarMetrics[metric.key] ?? radarMin;
+          const value = Math.max(0, Math.min(1, (rawValue - radarMin) / (radarMax - radarMin)));
+          const x = cx + 8 + Math.cos(angle) * radius * value;
+          const y = cy + 8 + Math.sin(angle) * radius * value;
+          return `${x},${y}`;
+        }).join(" ");
+        return `
+          <polygon points="${shadowPoints}" fill="rgba(21,32,50,0.03)"></polygon>
+          <polygon points="${points}" fill="${color.fill}" stroke="${color.stroke}" stroke-width="1.8"></polygon>
+        `;
+      }).join("");
+
+      const legend = models.map((model, index) => {
+        const color = modelColor(model.id);
+        return `
+          <div class="radar-item">
+            <span class="radar-swatch" style="background:${color.stroke}"></span>
+            <span>${escapeHtml(model.displayName || model.label)}</span>
+          </div>
+        `;
+      }).join("");
+
+      el.radar.innerHTML = `
+        <div class="radar-shell">
+          <div class="chart-wrap">
+            <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Radar comparison">
+              ${gridFill}
+              ${gridLines}
+              ${axes}
+              ${polygons}
+              ${levels.map((level) => {
+                const label = radarMin + (radarMax - radarMin) * level;
+                return `<text x="${cx + 6}" y="${cy - radius * level + 12}" font-size="11">${Math.round(label)}%</text>`;
+              }).join("")}
+              <text x="${cx + 6}" y="${cy + 12}" font-size="11">60%</text>
+            </svg>
+          </div>
+          <div class="radar-legend">${legend}</div>
+        </div>
+      `;
+    }
+
+    function renderFilteredCharts() {
+      renderChart();
+      renderRadar();
+      renderHeatmap();
+    }
+
+    function getSelectedModels() {
+      const selectedIds = new Set(state.selectedModelIds);
+      return state.data.models.filter((model) => selectedIds.has(model.id));
+    }
+
+    function parseModelId(id) {
+      const hasThinking = id.endsWith("-thinking-web_search") || id.endsWith("-thinking");
+      const hasWebSearch = id.endsWith("-thinking-web_search") || id.endsWith("-web_search");
+      let baseId = id;
+      if (id.endsWith("-thinking-web_search")) {
+        baseId = id.slice(0, -"-thinking-web_search".length);
+      } else if (id.endsWith("-web_search")) {
+        baseId = id.slice(0, -"-web_search".length);
+      } else if (id.endsWith("-thinking")) {
+        baseId = id.slice(0, -"-thinking".length);
+      }
+
+      let variant = "Direct";
+      if (hasThinking && hasWebSearch) {
+        variant = "Thinking + Web Search";
+      } else if (hasThinking) {
+        variant = "Thinking";
+      } else if (hasWebSearch) {
+        variant = "Web Search";
+      }
+
+      return {
+        baseId,
+        label: formatBaseName(baseId),
+        variant
+      };
+    }
+
+    function formatBaseName(id) {
+      const knownNames = {
+        "claude-opus4.7": "Claude Opus 4.7",
+        "deepseek": "DeepSeek",
+        "deepseek-v3": "DeepSeek V3",
+        "deepseek-v3.2": "DeepSeek V3.2",
+        "gemini3.1-flash-lite": "Gemini 3.1 Flash-Lite",
+        "gemini3.1-pro": "Gemini 3.1 Pro",
+        "glm5": "GLM-5",
+        "gpt5.4": "GPT-5.4",
+        "grok4": "Grok 4",
+        "minimax2.7": "MiniMax 2.7",
+        "qwen3.6-plus": "Qwen 3.6 Plus"
+      };
+      if (knownNames[id]) return knownNames[id];
+      return id
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    function modelColor(modelId) {
+      const palette = [
+        "#4E79A7",
+        "#F28E2B",
+        "#E15759",
+        "#76B7B2",
+        "#59A14F",
+        "#EDC948",
+        "#B07AA1",
+        "#FF9DA7",
+        "#9C755F",
+        "#BAB0AC",
+        "#2F4B7C",
+        "#A05195",
+        "#D45087",
+        "#F95D6A",
+        "#FF7C43",
+        "#FFA600",
+        "#5B8FF9",
+        "#61DDAA",
+        "#65789B",
+        "#F6BD16"
+      ];
+      const models = state.data?.models || [];
+      const idx = models.findIndex((model) => model.id === modelId);
+      const color = palette[(idx >= 0 ? idx : 0) % palette.length];
+      return {
+        stroke: color,
+        fill: hexToRgba(color, 0.12)
+      };
+    }
+
+    function shortName(label) {
+      return label
+        .replace(" + web", "+web")
+        .split(" ")
+        .map((token) => token.length > 8 ? token.slice(0, 8) : token)
+        .join(" ");
+    }
+
+    function formatRadarMetricLabel(label) {
+      return String(label || "").replaceAll("->", "-");
+    }
+
+    function heatColor(value) {
+      const pivot = 60;
+      const clamped = Math.max(0, Math.min(100, value));
+      if (clamped === pivot) {
+        return "hsl(42 22% 92%)";
+      }
+
+      if (clamped < pivot) {
+        const ratio = clamped / pivot;
+        const hue = 8 + ratio * 34;
+        const light = 90 - ratio * 18;
+        return `hsl(${hue} 58% ${light}%)`;
+      }
+
+      const ratio = (clamped - pivot) / (100 - pivot);
+      const hue = 42 + ratio * 118;
+      const light = 72 - ratio * 22;
+      return `hsl(${hue} 52% ${light}%)`;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const normalized = hex.replace("#", "");
+      const value = normalized.length === 3
+        ? normalized.split("").map((ch) => ch + ch).join("")
+        : normalized;
+      const int = parseInt(value, 16);
+      const r = (int >> 16) & 255;
+      const g = (int >> 8) & 255;
+      const b = int & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderFatal(error) {
+      const message = escapeHtml(error?.message || String(error));
+      document.querySelector(".grid").innerHTML = `
+        <section class="panel span-12">
+          <h2>Load Error</h2>
+          <p class="hero-copy">The page cannot read local data directly. Start a static server in this directory, for example <code>python3 -m http.server 8000</code>, then open <code>http://127.0.0.1:8000/toolbench_live_demo.html</code>.</p>
+          <div class="loading">${message}</div>
+        </section>
+      `;
+    }
+  </script>
+</body>
+
+</html>
